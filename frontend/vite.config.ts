@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 const securityHeaders = {
@@ -20,6 +20,15 @@ export default defineConfig({
   plugins: [react()],
   server: {
     headers: securityHeaders,
+  },
+  test: {
+    environment: "jsdom",
+    exclude: ["**/node_modules/**", "tests/e2e/**"],
+    coverage: {
+      reporter: ["text", "lcov", "json-summary"],
+      reportOnFailure: true,
+      thresholds: { lines: 70 },
+    },
   },
   preview: {
     headers: securityHeaders,
