@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import express from "express";
 import { createAnalyticsApp } from "./api";
 import { installLogger } from "./logger";

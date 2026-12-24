@@ -89,4 +89,33 @@ describe("analytics API", () => {
 
     assert.equal((await get("summary", "Bearer key-b")).status, 200);
   });
+
+  it("returns an empty-state meta payload for trends when no data exists", async () => {
+    await start();
+    const start = "2024-01-01";
+    const end = "2024-01-31";
+    const res = await get(`trends?start=${start}&end=${end}`, "Bearer key-a");
+
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as {
+      trends: unknown[];
+      meta: { start: string; end: string; record_count: number };
+      empty: boolean;
+    };
+    assert.deepEqual(body.trends, []);
+    assert.deepEqual(body.meta, { start, end, record_count: 0 });
+    assert.equal(body.empty, true);
+  });
+
+  it("matches the summary response snapshot", async () => {
+    await start();
+    const res = await get("summary", "Bearer key-a");
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {
+      payment_count: 2,
+      refund_count: 1,
+      refund_rate: 0.5,
+    });
+  });
 });
